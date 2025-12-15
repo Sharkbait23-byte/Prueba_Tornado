@@ -1,0 +1,80 @@
+connection:
+  host: localhost
+  user: "${DB_USER}"
+  password: "${DB_PASSWORD}"
+  database: Project
+
+
+tornado:
+  cookie: "GyizJi9hmCQTQ5EDJcCE0JkrQEvvIeJoHtJZ1Xfetvw"
+
+queries:
+  login:
+    query: >
+      SELECT user_id, Nombre, Correo, Rol FROM Users
+      WHERE Correo=%s AND Password=%s;
+
+  studentdash:
+    query: >
+      SELECT * FROM StudentDashboard 
+      WHERE Content=%s;
+
+  admindash:
+    query: >
+      SELECT * FROM AdminDashboard
+      WHERE Content=%s;
+
+  ongoing:
+    query: >
+      SELECT 
+          c.Curso, 
+          c.Icono,
+          c.Icono_class,
+          c.Dificultad,
+          e.Progreso, 
+          er.Examen1, 
+          er.Examen2
+      FROM 
+          Enrollments e
+      JOIN 
+          Courses c ON e.course_id = c.course_id
+      LEFT JOIN 
+          Exams er ON e.enrollment_id = er.enrollment_id
+      WHERE 
+          e.user_id = %s;
+
+
+  available:
+    query: >
+      SELECT 
+          c.course_id,
+          c.Curso,
+          c.Horas,
+          c.Icono,
+          c.Icono_class,
+          c.Descripcion,
+          c.Dificultad,
+          c.Modulos,
+          c.Examenes
+      FROM 
+          Courses c
+      LEFT JOIN 
+          Enrollments e ON c.course_id = e.course_id AND e.user_id = %s
+      WHERE 
+          e.course_id IS NULL;
+
+  enroll:
+    query: >
+      START TRANSACTION;
+
+      INSERT INTO Enrollments (user_id, course_id, Progreso)
+      VALUES (%s, %s, 0);
+
+      INSERT INTO Exams (enrollment_id, Examen1, Examen2)
+      VALUES (LAST_INSERT_ID(), NULL, NULL);
+
+      COMMIT;
+
+
+
+
